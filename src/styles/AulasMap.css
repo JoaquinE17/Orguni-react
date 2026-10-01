@@ -1,0 +1,122 @@
+.aulas-map {
+  width: min(350px, 100%);
+  min-height: 290px;
+  display: grid;
+  grid-template-columns: 75px 1fr;
+  gap: 10px;
+  margin: 10px auto;
+  color: #fff;
+  font-size: 12px;
+  text-align: center;
+}
+
+.pilot-wing {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 6px;
+  padding-bottom: 3px;
+}
+
+.library-wing {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+.floor {
+  min-height: 26px;
+  display: grid;
+  gap: 4px;
+}
+
+.floor span,
+.floor-pilot-ground {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  padding: 3px 1px;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.floor-library-3 {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.floor-library-3 span {
+  background: #d051b2;
+}
+
+.floor-library-2 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.floor-library-2 span {
+  background: #a7418f;
+}
+
+.floor-library-1 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.floor-library-1 span {
+  background: #853472;
+}
+
+.floor-ground,
+.floor-pilot-ground,
+.floor-ground-rooms span {
+  background: #632755;
+}
+
+.floor-amphitheater {
+  min-height: 42px;
+  background: #411937;
+}
+
+.floor-ground-rooms {
+  grid-template-columns: 1fr 100px;
+}
+
+.floor-office-first {
+  grid-template-columns: 1fr 1fr 1.5fr;
+}
+
+.floor-office-first span {
+  background: #853472;
+}
+
+.floor-library-second {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.floor-library-second span {
+  background: #a7418f;
+}
+
+.floor-pilot-first {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 4px;
+}
+
+.floor-pilot-first span {
+  min-height: 24px;
+  background: #853472;
+}
+
+.floor-pilot-ground {
+  min-height: 30px;
+  background: #632755;
+}
+
+@media (max-width: 420px) {
+  .aulas-map {
+    grid-template-columns: 60px 1fr;
+    gap: 6px;
+    font-size: 10px;
+  }
+}

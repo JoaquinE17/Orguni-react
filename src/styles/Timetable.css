@@ -1,0 +1,124 @@
+.timetable-section {
+  padding: 0 0 24px;
+  background: var(--section-bg);
+}
+
+.timetable-heading {
+  padding: 16px 20px;
+}
+
+.timetable-heading h2 {
+  flex: 0 0 auto;
+}
+
+.timetable-content {
+  padding: 8px 16px 20px;
+  text-align: center;
+}
+
+.timetable-legend {
+  display: flex;
+  justify-content: center;
+  gap: 32px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  font-size: 22px;
+}
+
+.timetable-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.edd {
+  --subject-color: #5a98d6;
+}
+
+.orc {
+  --subject-color: #da2893;
+}
+
+.anm {
+  --subject-color: #a0d505;
+}
+
+.legend-dot.edd,
+.legend-dot.orc,
+.legend-dot.anm {
+  background: var(--subject-color);
+}
+
+.timetable-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.week-grid {
+  width: 100%;
+  min-width: 660px;
+  max-width: 1200px;
+  display: grid;
+  gap: 8px;
+  margin: 0 auto;
+}
+
+.week-row {
+  display: grid;
+  grid-template-columns: repeat(16, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.day-label,
+.time-slot {
+  min-height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 5px;
+  font-size: 18px;
+}
+
+.day-label {
+  box-shadow: inset 0 0 0 2px var(--schedule-red);
+}
+
+.day-label.is-today {
+  background: var(--schedule-red);
+  color: var(--page-bg);
+}
+
+.time-slot.edd,
+.time-slot.orc,
+.time-slot.anm {
+  background: var(--subject-color);
+  color: var(--page-bg);
+}
+
+@media (max-width: 700px) {
+  .timetable-legend {
+    gap: 18px;
+    font-size: 19px;
+  }
+
+  .week-grid {
+    min-width: 620px;
+  }
+
+  .week-row {
+    gap: 3px;
+  }
+
+  .day-label,
+  .time-slot {
+    min-height: 28px;
+    font-size: 14px;
+  }
+}
