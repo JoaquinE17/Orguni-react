@@ -1,102 +1,76 @@
-import { useState } from 'react'
-import Modal from './Modal.jsx'
+import { useCallback, useState } from 'react'
+import SubjectEditorModal from '../features/personalization/SubjectEditorModal.jsx'
 import '../styles/Subjects.css'
 
-const subjects = [
-  {
-    title: 'Estructura de Datos',
-    course: 'C4',
-    details: [
-      <>Clase de teoría: Lunes 19hs a 22hs <em>[Virtual]</em></>,
-      <>Clase de práctica: Viernes 17hs a 20hs <em>[Aula 18]</em></>,
-      <>Modalidad: Mixta</>,
-    ],
-    links: [
-      { label: 'Aula Virtual', href: 'https://virtual.unju.edu.ar/course/view.php?id=2496' },
-      { label: 'Zoom', href: 'https://bit.ly/FI-AULA-12' },
-    ],
-  },
-  {
-    title: 'Org. de Computadoras',
-    course: 'C1',
-    details: [
-      <>Clase de teoría: Lunes 13hs a 16hs</>,
-      <>Clase de práctica: Jueves 15:30hs a 18:30hs</>,
-      <>Modalidad: Virtual</>,
-    ],
-    links: [
-      {
-        label: 'Cuestionarios',
-        href: 'https://virtual.unju.edu.ar/course/view.php?id=2949&section=11#tabs-tree-start',
-      },
-      { label: 'Aula Virtual', href: 'https://virtual.unju.edu.ar/course/view.php?id=2949' },
-    ],
-    hasZoomLinks: true,
-  },
-  {
-    title: 'Análisis Matemático',
-    course: 'C1',
-    details: [
-      <>Clase de teoría: Viernes 10:30hs a 13:30hs <em>[Aula 14]</em></>,
-      <>Clase de práctica: Jueves de 07 a 10hs <em>[Aula 14]</em></>,
-      <>Modalidad: Presencial</>,
-    ],
-    links: [
-      { label: 'Aula Virtual', href: 'https://virtual.unju.edu.ar/course/view.php?id=424' },
-    ],
-  },
-]
-
-function Subjects() {
-  const [showZoomLinks, setShowZoomLinks] = useState(false)
-  const closeZoomLinks = () => setShowZoomLinks(false)
+function Subjects({ subjects, classes, storageError, onSave }) {
+  const [isEditorOpen, setIsEditorOpen] = useState(false)
+  const closeEditor = useCallback(() => setIsEditorOpen(false), [])
 
   return (
     <section className="subjects-section" aria-labelledby="subjects-title">
-      <div className="section-heading">
-        <span />
-        <h2 id="subjects-title">Asignaturas</h2>
-        <span />
+      <div className="section-heading subjects-heading">
+        <h3 id="subjects-title">Asignaturas</h3>
+        <button
+          aria-label="Editar asignaturas"
+          className="subjects-edit-button"
+          onClick={() => setIsEditorOpen(true)}
+          title="Editar asignaturas"
+          type="button"
+        >
+          <svg
+            aria-hidden="true"
+            fill="none"
+            height="22"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="1.8"
+            viewBox="0 0 24 24"
+            width="22"
+          >
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z" />
+          </svg>
+        </button>
       </div>
 
       <div className="subjects-grid">
-        {subjects.map(({ title, course, details, links, hasZoomLinks }) => (
-          <article className="subject-card" key={title}>
+        {subjects.map(({ id, title, course, details, links }) => (
+          <article className="subject-card" key={id}>
             <h3>
               {title} <sup>[{course}]</sup>
             </h3>
             <div className="subject-details">
               {details.map((detail, index) => (
-                <p key={index}>{detail}</p>
+                <p key={`${id}-detail-${index}`}>{detail}</p>
               ))}
             </div>
-            <div className="subject-links">
-              {links.map(({ label, href }) => (
-                <a href={href} key={label} target="_blank" rel="noreferrer">
-                  {label}
-                </a>
-              ))}
-              {hasZoomLinks && (
-                <button onClick={() => setShowZoomLinks(true)} type="button">
-                  Zoom
-                </button>
-              )}
-            </div>
+            {links.length > 0 && (
+              <div className="subject-links">
+                {links.map(({ label, href }, index) => (
+                  <a
+                    href={href}
+                    key={`${id}-link-${index}`}
+                    rel="noreferrer"
+                    target="_blank"
+                  >
+                    {label}
+                  </a>
+                ))}
+              </div>
+            )}
           </article>
         ))}
       </div>
 
-      {showZoomLinks && (
-        <Modal className="zoom-modal" onClose={closeZoomLinks} title="Enlaces">
-          <div className="zoom-links">
-            <a href="https://bit.ly/FI-SALON-6" target="_blank" rel="noreferrer">
-              Clase Teórica
-            </a>
-            <a href="https://bit.ly/FI-SALON-6" target="_blank" rel="noreferrer">
-              Clase Práctica
-            </a>
-          </div>
-        </Modal>
+      {isEditorOpen && (
+        <SubjectEditorModal
+          subjects={subjects}
+          classes={classes}
+          storageError={storageError}
+          onClose={closeEditor}
+          onSave={onSave}
+        />
       )}
     </section>
   )

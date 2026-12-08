@@ -1,94 +1,141 @@
 .shortcuts-section {
-  min-height: 400px;
-  display: grid;
-  place-items: center;
-  padding: 32px 16px;
-  background: var(--section-bg);
-  text-align: center;
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-start;
+  padding: 12px 14px;
+  text-align: left;
 }
 
 .shortcuts-content {
-  padding-bottom: 20px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .shortcuts-content h1,
 .shortcuts-content h2 {
   margin: 0;
-  font-weight: 400;
+  font-weight: 500;
 }
 
 .shortcuts-content h1 {
   color: var(--text);
-  font-size: clamp(42px, 8vw, 80px);
-  line-height: 1.1;
+  font-size: 80px;
+  line-height: 1.05;
 }
 
 .shortcuts-content h2 {
-  margin: 12px 0 28px;
-  font-size: clamp(26px, 5vw, 45px);
+  margin: 10px 0 30px 0;
+  font-size: clamp(18px, 2.8vw, 28px);
 }
 
 .shortcut-actions {
   display: flex;
-  justify-content: center;
-  gap: 10px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding-bottom: 30px;
 }
 
-.shortcut-actions button {
-  padding: 3px 12px;
+.shortcut-actions button,
+.shortcut-actions a {
+  padding: 4px 12px;
   border: 0;
   border-radius: 15px 0;
   background: var(--pink);
   color: var(--page-bg);
   cursor: pointer;
-  font-size: 23px;
+  font-size: clamp(13px, 1.5vw, 17px);
+  text-decoration: none;
 }
 
-.shortcut-actions button:hover {
+.shortcut-actions button:hover,
+.shortcut-actions a:hover {
   text-decoration: underline;
 }
 
-.exams-modal {
-  width: min(470px, 100%);
+.exam-section {
+  display: flex;
+  flex-direction: column;
+  min-height: 158px;
+  scroll-margin-top: 20px;
+}
+
+.exam-section-heading {
+  margin-bottom: 5px;
+}
+
+.exam-section-heading h3 {
+  font-size: 23px;
+}
+
+.exam-edit-button {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.exam-edit-button svg {
+  width: 18px;
+  height: 18px;
+}
+
+.exam-edit-button:hover {
+  background: rgb(208 81 178 / 18%);
+  color: var(--pink);
 }
 
 .exam-list {
   display: flex;
-  flex-direction: column;
+  flex-flow: row wrap;
+  align-items: stretch;
   gap: 8px;
 }
 
 .exam-card {
   display: flex;
+  flex: 1 1 240px;
+  max-width: 340px;
+  min-width: 0;
   align-items: center;
-  gap: 12px;
-  border: 2px solid var(--pink);
-  border-radius: 5px;
+  gap: 8px;
+  border: 1px solid var(--pink);
+  border-radius: 3px;
   text-align: left;
+  background: #d051b21a;
 }
 
 .exam-code {
   align-self: stretch;
   display: grid;
   place-items: center;
-  padding: 10px;
-  border-right: 2px solid var(--pink);
+  padding: 8px;
+  border-right: 1px solid var(--pink);
   color: var(--pink);
   font-size: 28px;
   font-weight: 700;
 }
 
-.exam-card h3,
+.exam-card h4,
 .exam-card p {
   margin: 2px 0;
 }
 
-.exam-card h3 {
-  font-size: 19px;
+.exam-card h4 {
+  font-size: 18px;
 }
 
 .exam-card p {
   font-size: 15px;
+  overflow-wrap: anywhere;
 }
 
 .classrooms-modal {
@@ -103,7 +150,11 @@
 
 @media (max-width: 700px) {
   .shortcuts-section {
-    min-height: 340px;
+    min-height: 0;
+  }
+
+  .exam-section {
+    min-height: 0;
   }
 }
 
@@ -114,14 +165,14 @@
 
   .exam-code {
     padding: 6px;
-    font-size: 23px;
+    font-size: 14px;
   }
 
-  .exam-card h3 {
-    font-size: 17px;
+  .exam-card h4 {
+    font-size: 12px;
   }
 
   .exam-card p {
-    font-size: 13px;
+    font-size: 10px;
   }
 }
