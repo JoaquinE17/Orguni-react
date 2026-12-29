@@ -1,0 +1,88 @@
+.modal-backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgb(0 0 0 / 72%);
+}
+
+.app-modal {
+  position: relative;
+  width: min(400px, 100%);
+  max-height: min(90vh, 720px);
+  padding: 14px 12px;
+  overflow: auto;
+  border: 2px solid var(--text);
+  border-radius: 9px;
+  background: var(--page-bg);
+  outline: none;
+  scrollbar-width: none;
+}
+
+.modal-actions {
+  position: sticky;
+  top: -14px;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-start;
+  margin: -14px -12px 0px;
+  padding: 10px 12px 0px;
+  background: var(--page-bg);
+}
+
+.modal-heading {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.modal-heading h2 {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: 23px;
+  font-weight: 400;
+}
+
+.modal-rule {
+  height: 1px;
+  flex: 1;
+  background: var(--text);
+}
+
+.modal-close {
+  min-width: 25px;
+  background-color: var(--page-bg);
+  color: var(--text);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  
+}
+
+@media (max-width: 480px) {
+  .modal-backdrop {
+    align-items: end;
+    padding: 8px;
+  }
+
+  .app-modal {
+    max-height: calc(100vh - 16px);
+    padding-inline: 9px;
+    border-radius: 12px;
+  }
+
+  .modal-actions {
+    margin-inline: -9px;
+    padding-inline: 9px;
+  }
+
+  .modal-heading {
+    gap: 8px;
+  }
+
+  .modal-heading h2 {
+    font-size: 25px;
+  }
+}

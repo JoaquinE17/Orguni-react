@@ -1,0 +1,35 @@
+{
+  "lastValidatedTimestamp": 1790777977696,
+  "projects": {
+    "C:\\Users\\joako\\Documents\\UNI\\abc\\proyectos\\orguni-react": {
+      "name": "orguni-react",
+      "version": "0.0.0"
+    }
+  },
+  "pnpmfiles": [],
+  "filteredInstall": false,
+  "settings": {
+    "autoInstallPeers": true,
+    "catalogs": {},
+    "dedupeDirectDeps": false,
+    "dedupeInjectedDeps": true,
+    "dedupePeerDependents": true,
+    "dedupePeers": false,
+    "dev": true,
+    "excludeLinksFromLockfile": false,
+    "hoistPattern": [
+      "*"
+    ],
+    "hoistWorkspacePackages": true,
+    "injectWorkspacePackages": false,
+    "linkWorkspacePackages": false,
+    "minimumReleaseAge": 1440,
+    "minimumReleaseAgeIgnoreMissingTime": true,
+    "nodeLinker": "isolated",
+    "optional": true,
+    "peersSuffixMaxLength": 1000,
+    "preferWorkspacePackages": false,
+    "production": true,
+    "publicHoistPattern": []
+  }
+}
