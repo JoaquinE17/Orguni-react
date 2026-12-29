@@ -4,10 +4,12 @@ import {
   isValidPersonalization,
 } from './data.js'
 
+const apiBaseUrl = import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') ?? ''
+
 async function requestPersonalization(path, options = {}) {
-  const response = await fetch(path, {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
     ...options,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...options.headers },
   })
   const result = await response.json()
   if (!response.ok) {

@@ -8,3 +8,8 @@ DATABASE_PATH = Path(
 )
 HOST = os.environ.get("ORGUNI_HOST", "127.0.0.1")
 PORT = int(os.environ.get("ORGUNI_PORT", "8000"))
+CORS_ORIGINS = {
+    origin.strip()
+    for origin in os.environ.get("ORGUNI_CORS_ORIGINS", "").split(",")
+    if origin.strip()
+}

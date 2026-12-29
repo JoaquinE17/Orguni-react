@@ -7,6 +7,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 
 from backend import database
+from backend.api import handler
 from backend.api.handler import ApiHandler
 from backend.services import personalization
 
@@ -169,6 +170,43 @@ class PersonalizationApiTests(unittest.TestCase):
                 updated = json.load(response)
             self.assertEqual(updated["data"], initial_data)
         finally:
+            http_server.shutdown()
+            thread.join()
+            http_server.server_close()
+
+    def test_cors_preflight_allows_configured_origin_only(self):
+        original_origins = handler.CORS_ORIGINS
+        handler.CORS_ORIGINS = {"https://orguni.example"}
+        http_server = ThreadingHTTPServer(("127.0.0.1", 0), ApiHandler)
+        thread = threading.Thread(target=http_server.serve_forever)
+        thread.start()
+        base_url = f"http://127.0.0.1:{http_server.server_port}"
+        try:
+            request = Request(
+                f"{base_url}/api/personalization",
+                headers={
+                    "Origin": "https://orguni.example",
+                    "Access-Control-Request-Method": "PATCH",
+                },
+                method="OPTIONS",
+            )
+            with urlopen(request) as response:
+                self.assertEqual(response.status, 204)
+                self.assertEqual(
+                    response.headers["Access-Control-Allow-Origin"],
+                    "https://orguni.example",
+                )
+                self.assertIn("PATCH", response.headers["Access-Control-Allow-Methods"])
+
+            request = Request(
+                f"{base_url}/api/personalization",
+                headers={"Origin": "https://not-orguni.example"},
+                method="OPTIONS",
+            )
+            with urlopen(request) as response:
+                self.assertIsNone(response.headers.get("Access-Control-Allow-Origin"))
+        finally:
+            handler.CORS_ORIGINS = original_origins
             http_server.shutdown()
             thread.join()
             http_server.server_close()

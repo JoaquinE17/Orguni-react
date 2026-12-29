@@ -3,6 +3,7 @@ import sqlite3
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
+from backend.config import CORS_ORIGINS
 from backend.domain.personalization import COLLECTIONS, ValidationError
 from backend.services import personalization
 
@@ -17,8 +18,26 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        self._send_cors_headers()
         self.end_headers()
         self.wfile.write(body)
+
+    def _send_cors_headers(self):
+        origin = self.headers.get("Origin")
+        if origin in CORS_ORIGINS:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Vary", "Origin")
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._send_cors_headers()
+        if self.headers.get("Origin") in CORS_ORIGINS:
+            self.send_header(
+                "Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, OPTIONS"
+            )
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            self.send_header("Access-Control-Max-Age", "600")
+        self.end_headers()
 
     def _read_json(self):
         try:
