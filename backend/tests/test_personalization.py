@@ -1,9 +1,9 @@
 import json
-import tempfile
+import os
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
-from pathlib import Path
+from unittest.mock import patch
 from urllib.request import Request, urlopen
 
 from backend import database
@@ -12,16 +12,32 @@ from backend.api.handler import ApiHandler
 from backend.services import personalization
 
 
+class DatabaseConfigurationTests(unittest.TestCase):
+    def test_connection_requires_postgres_url(self):
+        with patch.object(database, "DATABASE_URL", None):
+            with self.assertRaisesRegex(database.DatabaseError, "DATABASE_URL"):
+                with database.connection():
+                    pass
+
+
+@unittest.skipUnless(
+    os.environ.get("TEST_DATABASE_URL"),
+    "Set TEST_DATABASE_URL to run PostgreSQL integration tests.",
+)
 class PersonalizationApiTests(unittest.TestCase):
     def setUp(self):
-        self.temp_dir = tempfile.TemporaryDirectory()
-        self.original_database_path = database.DATABASE_PATH
-        database.DATABASE_PATH = Path(self.temp_dir.name) / "test.sqlite3"
+        self.original_database_url = database.DATABASE_URL
+        database.DATABASE_URL = os.environ["TEST_DATABASE_URL"]
         database.initialize_schema()
+        with database.connection() as connection:
+            with database.transaction(connection):
+                connection.execute("TRUNCATE classes, subjects, exams")
+                connection.execute(
+                    "UPDATE app_state SET initialized = FALSE WHERE id = 1"
+                )
 
     def tearDown(self):
-        database.DATABASE_PATH = self.original_database_path
-        self.temp_dir.cleanup()
+        database.DATABASE_URL = self.original_database_url
 
     def test_initialization_is_idempotent_after_shared_edits(self):
         initial = {

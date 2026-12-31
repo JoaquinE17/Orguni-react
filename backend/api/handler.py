@@ -1,8 +1,8 @@
 import json
-import sqlite3
 from http.server import BaseHTTPRequestHandler
 from urllib.parse import urlparse
 
+from backend import database
 from backend.config import CORS_ORIGINS
 from backend.domain.personalization import COLLECTIONS, ValidationError
 from backend.services import personalization
@@ -59,8 +59,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             self._send_json(400, {"error": str(error)})
         except personalization.NotInitializedError as error:
             self._send_json(409, {"error": str(error)})
-        except sqlite3.Error as error:
-            print(f"Error de SQLite: {error}")
+        except database.DatabaseError as error:
+            print(f"Error de PostgreSQL: {error}")
             self._send_json(500, {"error": "No se pudo acceder a la base de datos."})
 
     def do_GET(self):

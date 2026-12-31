@@ -1,63 +1,71 @@
-import sqlite3
 from contextlib import contextmanager
 
-from backend.config import DATABASE_PATH
+import psycopg
+from psycopg.rows import dict_row
+
+from backend.config import BACKEND_DIR, DATABASE_URL
+
+
+class DatabaseError(RuntimeError):
+    """Raised when a configured database cannot be accessed."""
 
 
 @contextmanager
 def connection():
-    DATABASE_PATH.parent.mkdir(parents=True, exist_ok=True)
-    database = sqlite3.connect(DATABASE_PATH, timeout=5)
-    database.row_factory = sqlite3.Row
+    if not DATABASE_URL:
+        raise DatabaseError(
+            "Configura DATABASE_URL con la cadena de conexión PostgreSQL."
+        )
     try:
-        yield database
-    finally:
-        database.close()
+        with psycopg.connect(
+            DATABASE_URL,
+            connect_timeout=10,
+            row_factory=dict_row,
+        ) as database:
+            yield database
+    except psycopg.Error as error:
+        raise DatabaseError("No se pudo acceder a la base de datos PostgreSQL.") from error
 
 
 @contextmanager
 def transaction(database):
-    database.execute("BEGIN IMMEDIATE")
-    try:
+    with database.transaction():
         yield
-        database.commit()
-    except Exception:
-        database.rollback()
-        raise
 
 
 def initialize_schema():
-    with connection() as database:
-        database.executescript(
-            """
-            CREATE TABLE IF NOT EXISTS app_state (
-                id INTEGER PRIMARY KEY CHECK (id = 1),
-                initialized INTEGER NOT NULL DEFAULT 0
-            );
-            INSERT OR IGNORE INTO app_state (id, initialized) VALUES (1, 0);
+    schema_path = BACKEND_DIR / "schema.sql"
+    schema = schema_path.read_text(encoding="utf-8")
+    try:
+        with connection() as database:
+            database.execute(schema, prepare=False)
+    except DatabaseError as error:
+        raise RuntimeError(
+            "No se pudo inicializar el esquema PostgreSQL desde backend/schema.sql."
+        ) from error
 
-            CREATE TABLE IF NOT EXISTS classes (
-                id TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                code TEXT NOT NULL,
-                day TEXT NOT NULL,
-                start_time TEXT NOT NULL,
-                end_time TEXT NOT NULL,
-                location TEXT NOT NULL,
-                color TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS subjects (
-                id TEXT PRIMARY KEY,
-                title TEXT NOT NULL,
-                course TEXT NOT NULL,
-                details TEXT NOT NULL,
-                links TEXT NOT NULL
-            );
-            CREATE TABLE IF NOT EXISTS exams (
-                id TEXT PRIMARY KEY,
-                code TEXT NOT NULL,
-                title TEXT NOT NULL,
-                dates TEXT NOT NULL
-            );
-            """
-        )
+
+def verify_postgres_schema():
+    try:
+        with connection() as database:
+            database.execute("SELECT initialized FROM app_state LIMIT 0")
+            database.execute(
+                "SELECT id, title, code, day, start_time, end_time, "
+                "location, color, sort_order FROM classes LIMIT 0"
+            )
+            database.execute(
+                "SELECT id, title, course, details, links, sort_order "
+                "FROM subjects LIMIT 0"
+            )
+            database.execute(
+                "SELECT id, code, title, dates, sort_order FROM exams LIMIT 0"
+            )
+            if database.execute(
+                "SELECT id FROM app_state WHERE id = 1"
+            ).fetchone() is None:
+                raise RuntimeError("La fila inicial de app_state no existe.")
+    except DatabaseError as error:
+        raise RuntimeError(
+            "No se pudo verificar el esquema PostgreSQL. "
+            "Ejecuta backend/schema.sql en la base de datos."
+        ) from error

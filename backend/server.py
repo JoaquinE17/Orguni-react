@@ -1,12 +1,13 @@
 from http.server import ThreadingHTTPServer
 
+from backend import database
 from backend.api.handler import ApiHandler
 from backend.config import HOST, PORT
-from backend.database import initialize_schema
 
 
 def main():
-    initialize_schema()
+    database.initialize_schema()
+    database.verify_postgres_schema()
     server = ThreadingHTTPServer((HOST, PORT), ApiHandler)
     print(f"Orguni API disponible en http://{HOST}:{PORT}")
     try:
